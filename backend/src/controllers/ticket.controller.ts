@@ -40,18 +40,18 @@ export async function list(req: Request, res: Response): Promise<void> {
 
 export async function assign(req: Request, res: Response): Promise<void> {
   const { agentId } = req.validatedBody as AssignTicketInput;
-  const ticket = await ticketService.assignAgent(requireStringParam(req, 'id'), agentId);
+  const ticket = await ticketService.assignAgent(req.user!, requireStringParam(req, 'id'), agentId);
   res.status(200).json({ ticket });
 }
 
 export async function changeStatus(req: Request, res: Response): Promise<void> {
   const { status } = req.validatedBody as ChangeStatusInput;
-  const ticket = await ticketService.changeStatus(requireStringParam(req, 'id'), status);
+  const ticket = await ticketService.changeStatus(req.user!, requireStringParam(req, 'id'), status);
   res.status(200).json({ ticket });
 }
 
 export async function changePriority(req: Request, res: Response): Promise<void> {
   const { priority } = req.validatedBody as ChangePriorityInput;
-  const ticket = await ticketService.changePriority(requireStringParam(req, 'id'), priority);
+  const ticket = await ticketService.changePriority(req.user!, requireStringParam(req, 'id'), priority);
   res.status(200).json({ ticket });
 }

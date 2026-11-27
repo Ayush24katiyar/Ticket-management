@@ -1,4 +1,5 @@
 import {
+  ACTIVITY_TYPE,
   ALLOWED_STATUS_TRANSITIONS,
   ROLES,
   TICKET_STATUS,
@@ -7,6 +8,7 @@ import {
   type TicketStatus,
 } from '../constants';
 import type { TicketRecord } from '../models/ticket.model';
+import * as activityRepository from '../repositories/activity.repository';
 import * as ticketRepository from '../repositories/ticket.repository';
 import * as userRepository from '../repositories/user.repository';
 import { BadRequestError, ForbiddenError, NotFoundError } from '../utils/errors';
@@ -31,8 +33,16 @@ function assertOwnerOrAgent(actor: Actor, ticket: TicketRecord): void {
   }
 }
 
+async function applyPatch(id: string, patch: ticketRepository.TicketFieldPatch): Promise<TicketRecord> {
+  const ticket = await ticketRepository.updateFieldsById(id, patch);
+  if (!ticket) {
+    throw new NotFoundError('Ticket not found');
+  }
+  return ticket;
+}
+
 export async function createTicket(actor: Actor, input: CreateTicketInput): Promise<TicketRecord> {
-  return ticketRepository.createTicket({
+  const ticket = await ticketRepository.createTicket({
     title: input.title,
     description: input.description,
     category: input.category,
@@ -40,10 +50,28 @@ export async function createTicket(actor: Actor, input: CreateTicketInput): Prom
     status: TICKET_STATUS.OPEN,
     createdBy: actor.id,
   });
+
+  await activityRepository.createActivity({
+    ticketId: ticket.id,
+    actor: actor.id,
+    type: ACTIVITY_TYPE.CREATED,
+    message: 'Ticket created',
+  });
+
+  return ticket;
 }
 
 export async function getTicket(actor: Actor, id: string): Promise<TicketRecord> {
   const ticket = await getActiveTicket(id);
+  assertOwnerOrAgent(actor, ticket);
+  return ticket;
+}
+
+export async function getTicketForHistory(actor: Actor, id: string): Promise<TicketRecord> {
+  const ticket = await ticketRepository.findById(id);
+  if (!ticket) {
+    throw new NotFoundError('Ticket not found');
+  }
   assertOwnerOrAgent(actor, ticket);
   return ticket;
 }
@@ -60,10 +88,15 @@ export async function updateTicket(
     throw new ForbiddenError('Tickets can only be edited while OPEN');
   }
 
-  const updated = await ticketRepository.updateFieldsById(id, patch);
-  if (!updated) {
-    throw new NotFoundError('Ticket not found');
-  }
+  const updated = await applyPatch(id, patch);
+
+  await activityRepository.createActivity({
+    ticketId: ticket.id,
+    actor: actor.id,
+    type: ACTIVITY_TYPE.UPDATED,
+    message: `Ticket updated: ${Object.keys(patch).join(', ')}`,
+  });
+
   return updated;
 }
 
@@ -72,7 +105,15 @@ export async function deleteTicket(actor: Actor, id: string): Promise<void> {
   if (actor.role !== ROLES.AGENT) {
     throw new ForbiddenError();
   }
+
   await ticketRepository.softDeleteById(ticket.id);
+
+  await activityRepository.createActivity({
+    ticketId: ticket.id,
+    actor: actor.id,
+    type: ACTIVITY_TYPE.DELETED,
+    message: 'Ticket deleted',
+  });
 }
 
 export async function listTickets(actor: Actor): Promise<TicketRecord[]> {
@@ -81,15 +122,7 @@ export async function listTickets(actor: Actor): Promise<TicketRecord[]> {
     : ticketRepository.findByOwner(actor.id);
 }
 
-async function applyPatch(id: string, patch: ticketRepository.TicketFieldPatch): Promise<TicketRecord> {
-  const ticket = await ticketRepository.updateFieldsById(id, patch);
-  if (!ticket) {
-    throw new NotFoundError('Ticket not found');
-  }
-  return ticket;
-}
-
-export async function assignAgent(id: string, agentId: string): Promise<TicketRecord> {
+export async function assignAgent(actor: Actor, id: string, agentId: string): Promise<TicketRecord> {
   const ticket = await getActiveTicket(id);
   const agent = await userRepository.findById(agentId);
 
@@ -99,10 +132,24 @@ export async function assignAgent(id: string, agentId: string): Promise<TicketRe
     ]);
   }
 
-  return applyPatch(ticket.id, { assignedAgent: agent.id });
+  const updated = await applyPatch(ticket.id, { assignedAgent: agent.id });
+
+  await activityRepository.createActivity({
+    ticketId: ticket.id,
+    actor: actor.id,
+    type: ACTIVITY_TYPE.ASSIGNED,
+    message: `Ticket assigned to ${agent.name}`,
+    meta: { to: agent.id },
+  });
+
+  return updated;
 }
 
-export async function changeStatus(id: string, status: TicketStatus): Promise<TicketRecord> {
+export async function changeStatus(
+  actor: Actor,
+  id: string,
+  status: TicketStatus,
+): Promise<TicketRecord> {
   const ticket = await getActiveTicket(id);
   const allowed = ALLOWED_STATUS_TRANSITIONS[ticket.status];
 
@@ -115,10 +162,34 @@ export async function changeStatus(id: string, status: TicketStatus): Promise<Ti
     ]);
   }
 
-  return applyPatch(ticket.id, { status });
+  const updated = await applyPatch(ticket.id, { status });
+
+  await activityRepository.createActivity({
+    ticketId: ticket.id,
+    actor: actor.id,
+    type: ACTIVITY_TYPE.STATUS_CHANGED,
+    message: `Status changed from ${ticket.status} to ${status}`,
+    meta: { from: ticket.status, to: status },
+  });
+
+  return updated;
 }
 
-export async function changePriority(id: string, priority: TicketPriority): Promise<TicketRecord> {
+export async function changePriority(
+  actor: Actor,
+  id: string,
+  priority: TicketPriority,
+): Promise<TicketRecord> {
   const ticket = await getActiveTicket(id);
-  return applyPatch(ticket.id, { priority });
+  const updated = await applyPatch(ticket.id, { priority });
+
+  await activityRepository.createActivity({
+    ticketId: ticket.id,
+    actor: actor.id,
+    type: ACTIVITY_TYPE.PRIORITY_CHANGED,
+    message: `Priority changed from ${ticket.priority} to ${priority}`,
+    meta: { from: ticket.priority, to: priority },
+  });
+
+  return updated;
 }

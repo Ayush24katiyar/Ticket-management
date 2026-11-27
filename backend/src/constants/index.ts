@@ -1,3 +1,17 @@
+export const ACTIVITY_TYPE = {
+  CREATED: 'CREATED',
+  UPDATED: 'UPDATED',
+  ASSIGNED: 'ASSIGNED',
+  STATUS_CHANGED: 'STATUS_CHANGED',
+  PRIORITY_CHANGED: 'PRIORITY_CHANGED',
+  DELETED: 'DELETED',
+  COMMENT: 'COMMENT',
+} as const;
+
+export type ActivityType = (typeof ACTIVITY_TYPE)[keyof typeof ACTIVITY_TYPE];
+
+export const ACTIVITY_TYPE_VALUES = Object.values(ACTIVITY_TYPE) as [ActivityType, ...ActivityType[]];
+
 export const BCRYPT_SALT_ROUNDS = 10;
 
 export const ROLES = {
