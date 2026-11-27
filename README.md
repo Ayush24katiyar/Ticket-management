@@ -73,7 +73,14 @@ npm run dev               # http://localhost:5173
 
 Agents are provisioned via seed script; public registration always creates a USER. In production this would be admin invitations or SSO.
 
-Seeded agents: `agent1@demo.com` and `agent2@demo.com`. Both get their password from `SEED_AGENT_PASSWORD` in `backend/.env` (the assessment value is `agent12345`). They log in through the normal `POST /auth/login` endpoint — there is no separate agent login. `npm run seed` is safe to re-run: it skips emails that already exist.
+Seeded agent credentials (for local development / this assessment):
+
+| Agent email | Password |
+|---|---|
+| `agent1@demo.com` | `agent12345` |
+| `agent2@demo.com` | `agent12345` |
+
+Both passwords come from `SEED_AGENT_PASSWORD` in `backend/.env` (the value above is the assessment value; change it for any real deployment). Agents log in through the normal `POST /auth/login` endpoint — there is no separate agent login. `npm run seed` is safe to re-run: it skips emails that already exist.
 
 ## API endpoints
 
