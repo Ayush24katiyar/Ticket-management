@@ -20,6 +20,13 @@ export type TicketStatus = (typeof TICKET_STATUS)[keyof typeof TICKET_STATUS];
 
 export const TICKET_STATUS_VALUES = Object.values(TICKET_STATUS) as [TicketStatus, ...TicketStatus[]];
 
+export const ALLOWED_STATUS_TRANSITIONS: Record<TicketStatus, readonly TicketStatus[]> = {
+  [TICKET_STATUS.OPEN]: [TICKET_STATUS.IN_PROGRESS],
+  [TICKET_STATUS.IN_PROGRESS]: [TICKET_STATUS.RESOLVED],
+  [TICKET_STATUS.RESOLVED]: [TICKET_STATUS.CLOSED],
+  [TICKET_STATUS.CLOSED]: [],
+};
+
 export const TICKET_PRIORITY = {
   LOW: 'LOW',
   MEDIUM: 'MEDIUM',

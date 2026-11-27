@@ -3,6 +3,7 @@ import {
   TICKET_CATEGORY_VALUES,
   TICKET_PRIORITY,
   TICKET_PRIORITY_VALUES,
+  TICKET_STATUS_VALUES,
 } from '../constants';
 
 export const createTicketSchema = z.object({
@@ -24,5 +25,20 @@ export const updateTicketSchema = z
     path: ['body'],
   });
 
+export const assignTicketSchema = z.object({
+  agentId: z.string().regex(/^[0-9a-fA-F]{24}$/, 'Invalid agent id'),
+});
+
+export const changeStatusSchema = z.object({
+  status: z.enum(TICKET_STATUS_VALUES),
+});
+
+export const changePrioritySchema = z.object({
+  priority: z.enum(TICKET_PRIORITY_VALUES),
+});
+
 export type CreateTicketInput = z.infer<typeof createTicketSchema>;
 export type UpdateTicketInput = z.infer<typeof updateTicketSchema>;
+export type AssignTicketInput = z.infer<typeof assignTicketSchema>;
+export type ChangeStatusInput = z.infer<typeof changeStatusSchema>;
+export type ChangePriorityInput = z.infer<typeof changePrioritySchema>;

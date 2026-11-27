@@ -1,7 +1,15 @@
-import { ROLES, TICKET_STATUS, type Role } from '../constants';
+import {
+  ALLOWED_STATUS_TRANSITIONS,
+  ROLES,
+  TICKET_STATUS,
+  type Role,
+  type TicketPriority,
+  type TicketStatus,
+} from '../constants';
 import type { TicketRecord } from '../models/ticket.model';
 import * as ticketRepository from '../repositories/ticket.repository';
-import { ForbiddenError, NotFoundError } from '../utils/errors';
+import * as userRepository from '../repositories/user.repository';
+import { BadRequestError, ForbiddenError, NotFoundError } from '../utils/errors';
 import type { CreateTicketInput, UpdateTicketInput } from '../validators/ticket.validator';
 
 export interface Actor {
@@ -52,7 +60,7 @@ export async function updateTicket(
     throw new ForbiddenError('Tickets can only be edited while OPEN');
   }
 
-  const updated = await ticketRepository.updateById(id, patch);
+  const updated = await ticketRepository.updateFieldsById(id, patch);
   if (!updated) {
     throw new NotFoundError('Ticket not found');
   }
@@ -71,4 +79,46 @@ export async function listTickets(actor: Actor): Promise<TicketRecord[]> {
   return actor.role === ROLES.AGENT
     ? ticketRepository.findAllActive()
     : ticketRepository.findByOwner(actor.id);
+}
+
+async function applyPatch(id: string, patch: ticketRepository.TicketFieldPatch): Promise<TicketRecord> {
+  const ticket = await ticketRepository.updateFieldsById(id, patch);
+  if (!ticket) {
+    throw new NotFoundError('Ticket not found');
+  }
+  return ticket;
+}
+
+export async function assignAgent(id: string, agentId: string): Promise<TicketRecord> {
+  const ticket = await getActiveTicket(id);
+  const agent = await userRepository.findById(agentId);
+
+  if (!agent || agent.role !== ROLES.AGENT) {
+    throw new BadRequestError('agentId must refer to an existing AGENT', [
+      { field: 'agentId', message: 'User does not exist or is not an AGENT' },
+    ]);
+  }
+
+  return applyPatch(ticket.id, { assignedAgent: agent.id });
+}
+
+export async function changeStatus(id: string, status: TicketStatus): Promise<TicketRecord> {
+  const ticket = await getActiveTicket(id);
+  const allowed = ALLOWED_STATUS_TRANSITIONS[ticket.status];
+
+  if (!allowed.includes(status)) {
+    throw new BadRequestError(`Cannot change status from ${ticket.status} to ${status}`, [
+      {
+        field: 'status',
+        message: allowed.length > 0 ? `Allowed next status: ${allowed.join(', ')}` : 'No further status changes allowed',
+      },
+    ]);
+  }
+
+  return applyPatch(ticket.id, { status });
+}
+
+export async function changePriority(id: string, priority: TicketPriority): Promise<TicketRecord> {
+  const ticket = await getActiveTicket(id);
+  return applyPatch(ticket.id, { priority });
 }

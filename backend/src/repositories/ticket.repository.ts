@@ -11,11 +11,13 @@ export interface CreateTicketRecordInput {
   createdBy: string;
 }
 
-export interface UpdateTicketRecordInput {
+export interface TicketFieldPatch {
   title?: string;
   description?: string;
   category?: TicketCategory;
   priority?: TicketPriority;
+  status?: TicketStatus;
+  assignedAgent?: string | null;
 }
 
 export async function createTicket(input: CreateTicketRecordInput): Promise<TicketRecord> {
@@ -32,8 +34,12 @@ export async function findById(id: string): Promise<TicketRecord | null> {
   return doc ? toTicketRecord(doc) : null;
 }
 
-export async function updateById(id: string, patch: UpdateTicketRecordInput): Promise<TicketRecord | null> {
-  const doc = await TicketModel.findByIdAndUpdate(id, { $set: patch }, { new: true, runValidators: true }).exec();
+export async function updateFieldsById(id: string, patch: TicketFieldPatch): Promise<TicketRecord | null> {
+  const $set: Record<string, unknown> = { ...patch };
+  if ('assignedAgent' in patch) {
+    $set.assignedAgent = patch.assignedAgent === null ? null : new Types.ObjectId(patch.assignedAgent as string);
+  }
+  const doc = await TicketModel.findByIdAndUpdate(id, { $set }, { new: true, runValidators: true }).exec();
   return doc ? toTicketRecord(doc) : null;
 }
 

@@ -1,5 +1,12 @@
+import { Types } from 'mongoose';
 import { ROLES, type Role } from '../constants';
 import { UserModel, toUserRecord, type UserRecord } from '../models/user.model';
+
+export async function findById(id: string): Promise<UserRecord | null> {
+  if (!Types.ObjectId.isValid(id)) return null;
+  const doc = await UserModel.findById(id).exec();
+  return doc ? toUserRecord(doc) : null;
+}
 
 export async function findByEmail(email: string): Promise<UserRecord | null> {
   const doc = await UserModel.findOne({ email: email.toLowerCase() }).exec();
