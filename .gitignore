@@ -1,0 +1,23 @@
+# Internal planning/spec documents — kept locally, never committed
+01-PHASE-PLAN.md
+02-NOS-AND-STRICT-RULES.md
+03-END-GOAL.md
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Dependencies and build output
+node_modules/
+dist/
+build/
+.vercel/
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS / editor files
+.DS_Store
+Thumbs.db

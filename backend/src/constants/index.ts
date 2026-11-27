@@ -1,0 +1,40 @@
+export const ROLES = {
+  USER: 'USER',
+  AGENT: 'AGENT',
+} as const;
+
+export type Role = (typeof ROLES)[keyof typeof ROLES];
+
+export const ROLE_VALUES = Object.values(ROLES) as [Role, ...Role[]];
+
+export const TICKET_STATUS = {
+  OPEN: 'OPEN',
+  IN_PROGRESS: 'IN_PROGRESS',
+  RESOLVED: 'RESOLVED',
+  CLOSED: 'CLOSED',
+} as const;
+
+export type TicketStatus = (typeof TICKET_STATUS)[keyof typeof TICKET_STATUS];
+
+export const TICKET_STATUS_VALUES = Object.values(TICKET_STATUS) as [TicketStatus, ...TicketStatus[]];
+
+export const TICKET_PRIORITY = {
+  LOW: 'LOW',
+  MEDIUM: 'MEDIUM',
+  HIGH: 'HIGH',
+} as const;
+
+export type TicketPriority = (typeof TICKET_PRIORITY)[keyof typeof TICKET_PRIORITY];
+
+export const TICKET_PRIORITY_VALUES = Object.values(TICKET_PRIORITY) as [TicketPriority, ...TicketPriority[]];
+
+export const TICKET_CATEGORY = {
+  BUG: 'BUG',
+  BILLING: 'BILLING',
+  ACCOUNT: 'ACCOUNT',
+  OTHER: 'OTHER',
+} as const;
+
+export type TicketCategory = (typeof TICKET_CATEGORY)[keyof typeof TICKET_CATEGORY];
+
+export const TICKET_CATEGORY_VALUES = Object.values(TICKET_CATEGORY) as [TicketCategory, ...TicketCategory[]];
