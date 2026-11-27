@@ -15,6 +15,7 @@ export function Layout() {
       <header className="topbar">
         <div className="topbar-left">
           <Link to="/" className="brand">Support Tickets</Link>
+          <Link to="/dashboard">Dashboard</Link>
           <Link to="/tickets">Tickets</Link>
         </div>
         <div className="topbar-right">
