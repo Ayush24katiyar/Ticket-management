@@ -8,6 +8,9 @@
 .env.*
 !.env.example
 
+# Temporary frontend design preview (snapshotted once; not tracked going forward)
+temp-frontend/
+
 # Dependencies and build output
 node_modules/
 dist/
