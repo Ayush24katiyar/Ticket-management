@@ -3,6 +3,7 @@ import express from 'express';
 import { errorHandler } from './middlewares/errorHandler';
 import activityRoutes from './routes/activity.routes';
 import authRoutes from './routes/auth.routes';
+import dashboardRoutes from './routes/dashboard.routes';
 import healthRoutes from './routes/health.routes';
 import ticketRoutes from './routes/ticket.routes';
 import userRoutes from './routes/user.routes';
@@ -15,6 +16,7 @@ app.use(express.json());
 
 app.use('/health', healthRoutes);
 app.use('/auth', authRoutes);
+app.use('/dashboard', dashboardRoutes);
 app.use('/users', userRoutes);
 app.use('/tickets', activityRoutes);
 app.use('/tickets', ticketRoutes);
