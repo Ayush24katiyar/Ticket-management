@@ -3,6 +3,7 @@ import express from 'express';
 import { errorHandler } from './middlewares/errorHandler';
 import authRoutes from './routes/auth.routes';
 import healthRoutes from './routes/health.routes';
+import ticketRoutes from './routes/ticket.routes';
 import userRoutes from './routes/user.routes';
 import { NotFoundError } from './utils/errors';
 
@@ -14,6 +15,7 @@ app.use(express.json());
 app.use('/health', healthRoutes);
 app.use('/auth', authRoutes);
 app.use('/users', userRoutes);
+app.use('/tickets', ticketRoutes);
 
 app.use((req, _res, next) => {
   next(new NotFoundError(`Cannot ${req.method} ${req.originalUrl}`));
