@@ -7,7 +7,7 @@ import {
   type TicketPriority,
   type TicketStatus,
 } from '../constants';
-import type { TicketRecord } from '../models/ticket.model';
+import type { TicketDetail, TicketRecord } from '../models/ticket.model';
 import * as activityRepository from '../repositories/activity.repository';
 import * as ticketRepository from '../repositories/ticket.repository';
 import * as userRepository from '../repositories/user.repository';
@@ -62,10 +62,23 @@ export async function createTicket(actor: Actor, input: CreateTicketInput): Prom
   return ticket;
 }
 
-export async function getTicket(actor: Actor, id: string): Promise<TicketRecord> {
+async function withNames(ticket: TicketRecord): Promise<TicketDetail> {
+  const [creator, agent] = await Promise.all([
+    userRepository.findById(ticket.createdBy),
+    ticket.assignedAgent ? userRepository.findById(ticket.assignedAgent) : Promise.resolve(null),
+  ]);
+
+  return {
+    ...ticket,
+    createdByName: creator?.name ?? 'Unknown user',
+    assignedAgentName: agent?.name ?? null,
+  };
+}
+
+export async function getTicket(actor: Actor, id: string): Promise<TicketDetail> {
   const ticket = await getActiveTicket(id);
   assertOwnerOrAgent(actor, ticket);
-  return ticket;
+  return withNames(ticket);
 }
 
 export async function getTicketForHistory(actor: Actor, id: string): Promise<TicketRecord> {

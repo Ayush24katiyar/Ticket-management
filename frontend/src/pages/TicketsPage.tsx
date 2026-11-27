@@ -164,7 +164,7 @@ export function TicketsPage() {
               <tbody>
                 {result.data.map((ticket) => (
                   <tr key={ticket.id}>
-                    <td>{ticket.title}</td>
+                    <td><Link to={`/tickets/${ticket.id}`}>{ticket.title}</Link></td>
                     <td>{ticket.category}</td>
                     <td><PriorityBadge priority={ticket.priority} /></td>
                     <td><StatusBadge status={ticket.status} /></td>

@@ -4,6 +4,7 @@ import { ProtectedRoute } from './components/ProtectedRoute';
 import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
+import { TicketDetailPage } from './pages/TicketDetailPage';
 import { TicketFormPage } from './pages/TicketFormPage';
 import { TicketsPage } from './pages/TicketsPage';
 
@@ -17,6 +18,7 @@ export function App() {
           <Route index element={<HomePage />} />
           <Route path="tickets" element={<TicketsPage />} />
           <Route path="tickets/new" element={<TicketFormPage />} />
+          <Route path="tickets/:id" element={<TicketDetailPage />} />
           <Route path="tickets/:id/edit" element={<TicketFormPage />} />
         </Route>
       </Route>

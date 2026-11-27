@@ -48,6 +48,18 @@ export interface Ticket {
   updatedAt: string;
 }
 
+export const ALLOWED_STATUS_TRANSITIONS: Record<TicketStatus, TicketStatus[]> = {
+  OPEN: ['IN_PROGRESS'],
+  IN_PROGRESS: ['RESOLVED'],
+  RESOLVED: ['CLOSED'],
+  CLOSED: [],
+};
+
+export interface TicketDetail extends Ticket {
+  createdByName: string;
+  assignedAgentName: string | null;
+}
+
 export interface TicketListResponse {
   data: Ticket[];
   page: number;

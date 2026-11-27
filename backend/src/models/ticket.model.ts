@@ -37,6 +37,11 @@ export interface TicketRecord {
   updatedAt: Date;
 }
 
+export interface TicketDetail extends TicketRecord {
+  createdByName: string;
+  assignedAgentName: string | null;
+}
+
 const ticketSchema = new Schema<ITicket>(
   {
     title: { type: String, required: true, trim: true },

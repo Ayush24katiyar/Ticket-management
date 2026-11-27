@@ -103,6 +103,16 @@ a {
   cursor: not-allowed;
 }
 
+.button.danger {
+  background: #dc2626;
+  color: #ffffff;
+}
+
+.muted {
+  color: #6b7280;
+  font-size: 0.9rem;
+}
+
 .auth-page {
   min-height: 100vh;
   display: flex;
@@ -307,6 +317,100 @@ a {
   display: flex;
   flex-direction: column;
   flex: 1 1 180px;
+}
+
+.detail-card,
+.agent-controls,
+.timeline-section {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.5rem;
+  padding: 1.25rem;
+  margin-bottom: 1.25rem;
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+  margin: 0;
+}
+
+.detail-grid dt {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #6b7280;
+  font-weight: 600;
+}
+
+.detail-grid dd {
+  margin: 0.25rem 0 0;
+  word-break: break-word;
+}
+
+.agent-controls h2,
+.timeline-section h2 {
+  margin-top: 0;
+  font-size: 1.15rem;
+}
+
+.agent-controls .button {
+  margin-top: 1rem;
+}
+
+.comment-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-bottom: 1.25rem;
+}
+
+.comment-form label {
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+.comment-form textarea {
+  padding: 0.55rem 0.65rem;
+  border: 1px solid #d1d5db;
+  border-radius: 0.375rem;
+  font: inherit;
+  resize: vertical;
+}
+
+.comment-form .button {
+  align-self: flex-start;
+}
+
+.timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.timeline-item {
+  border-left: 2px solid #e5e7eb;
+  padding: 0 0 1rem 1rem;
+  margin-left: 0.4rem;
+}
+
+.timeline-item:last-child {
+  border-left-color: transparent;
+  padding-bottom: 0;
+}
+
+.timeline-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  font-size: 0.8rem;
+  color: #6b7280;
+}
+
+.timeline-item p {
+  margin: 0.35rem 0 0;
 }
 
 @media (max-width: 600px) {
