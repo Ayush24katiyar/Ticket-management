@@ -15,6 +15,7 @@ temp-frontend/
 node_modules/
 dist/
 build/
+*.tsbuildinfo
 .vercel/
 
 # Logs
