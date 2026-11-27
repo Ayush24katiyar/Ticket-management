@@ -1,3 +1,5 @@
+export const BCRYPT_SALT_ROUNDS = 10;
+
 export const ROLES = {
   USER: 'USER',
   AGENT: 'AGENT',
