@@ -13,7 +13,10 @@ export function Layout() {
   return (
     <div className="app-shell">
       <header className="topbar">
-        <Link to="/" className="brand">Support Tickets</Link>
+        <div className="topbar-left">
+          <Link to="/" className="brand">Support Tickets</Link>
+          <Link to="/tickets">Tickets</Link>
+        </div>
         <div className="topbar-right">
           <span className="user-info">
             {user?.name}
