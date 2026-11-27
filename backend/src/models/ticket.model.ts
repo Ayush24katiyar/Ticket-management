@@ -61,6 +61,8 @@ const ticketSchema = new Schema<ITicket>(
   { timestamps: true },
 );
 
+ticketSchema.index({ title: 'text', description: 'text' });
+
 export const TicketModel = model<ITicket>('Ticket', ticketSchema);
 
 export function toTicketRecord(doc: HydratedDocument<ITicket>): TicketRecord {

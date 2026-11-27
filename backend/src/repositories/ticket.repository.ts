@@ -1,5 +1,11 @@
 import { Types } from 'mongoose';
-import type { TicketCategory, TicketPriority, TicketStatus } from '../constants';
+import {
+  TICKET_SORT_MAP,
+  type TicketCategory,
+  type TicketPriority,
+  type TicketSort,
+  type TicketStatus,
+} from '../constants';
 import { TicketModel, toTicketRecord, type TicketRecord } from '../models/ticket.model';
 
 export interface CreateTicketRecordInput {
@@ -47,15 +53,42 @@ export async function softDeleteById(id: string): Promise<void> {
   await TicketModel.updateOne({ _id: id }, { $set: { isDeleted: true } }).exec();
 }
 
-export async function findByOwner(userId: string): Promise<TicketRecord[]> {
-  const docs = await TicketModel.find({
-    createdBy: new Types.ObjectId(userId),
-    isDeleted: false,
-  }).exec();
-  return docs.map(toTicketRecord);
+export interface FindTicketsCriteria {
+  createdBy?: string;
+  status?: TicketStatus;
+  priority?: TicketPriority;
+  category?: TicketCategory;
+  assignedTo?: string;
+  search?: string;
+  page: number;
+  limit: number;
+  sort: TicketSort;
 }
 
-export async function findAllActive(): Promise<TicketRecord[]> {
-  const docs = await TicketModel.find({ isDeleted: false }).exec();
-  return docs.map(toTicketRecord);
+export interface TicketPage {
+  data: TicketRecord[];
+  total: number;
+}
+
+export async function findTickets(criteria: FindTicketsCriteria): Promise<TicketPage> {
+  const filter: Record<string, unknown> = { isDeleted: false };
+
+  if (criteria.createdBy) filter.createdBy = new Types.ObjectId(criteria.createdBy);
+  if (criteria.status) filter.status = criteria.status;
+  if (criteria.priority) filter.priority = criteria.priority;
+  if (criteria.category) filter.category = criteria.category;
+  if (criteria.assignedTo) filter.assignedAgent = new Types.ObjectId(criteria.assignedTo);
+  if (criteria.search) filter.$text = { $search: criteria.search };
+
+  const skip = (criteria.page - 1) * criteria.limit;
+  const [docs, total] = await Promise.all([
+    TicketModel.find(filter)
+      .sort(TICKET_SORT_MAP[criteria.sort])
+      .skip(skip)
+      .limit(criteria.limit)
+      .exec(),
+    TicketModel.countDocuments(filter).exec(),
+  ]);
+
+  return { data: docs.map(toTicketRecord), total };
 }

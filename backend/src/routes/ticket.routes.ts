@@ -3,7 +3,8 @@ import { ROLES } from '../constants';
 import * as ticketController from '../controllers/ticket.controller';
 import { authenticate } from '../middlewares/authenticate';
 import { authorize } from '../middlewares/authorize';
-import { validateBody } from '../middlewares/validate';
+import { validateBody, validateQuery } from '../middlewares/validate';
+import { ticketQuerySchema } from '../validators/ticket-query.validator';
 import {
   assignTicketSchema,
   changePrioritySchema,
@@ -17,7 +18,7 @@ const router = Router();
 router.use(authenticate);
 
 router.post('/', validateBody(createTicketSchema), ticketController.create);
-router.get('/', ticketController.list);
+router.get('/', validateQuery(ticketQuerySchema), ticketController.list);
 
 router.patch('/:id/assign', authorize(ROLES.AGENT), validateBody(assignTicketSchema), ticketController.assign);
 router.patch('/:id/status', authorize(ROLES.AGENT), validateBody(changeStatusSchema), ticketController.changeStatus);

@@ -34,6 +34,26 @@ export type TicketStatus = (typeof TICKET_STATUS)[keyof typeof TICKET_STATUS];
 
 export const TICKET_STATUS_VALUES = Object.values(TICKET_STATUS) as [TicketStatus, ...TicketStatus[]];
 
+export const TICKET_SORT_VALUES = [
+  'createdAt:desc',
+  'createdAt:asc',
+  'updatedAt:desc',
+  'updatedAt:asc',
+  'title:asc',
+  'title:desc',
+] as const;
+
+export type TicketSort = (typeof TICKET_SORT_VALUES)[number];
+
+export const TICKET_SORT_MAP: Record<TicketSort, Record<string, 1 | -1>> = {
+  'createdAt:desc': { createdAt: -1 },
+  'createdAt:asc': { createdAt: 1 },
+  'updatedAt:desc': { updatedAt: -1 },
+  'updatedAt:asc': { updatedAt: 1 },
+  'title:asc': { title: 1 },
+  'title:desc': { title: -1 },
+};
+
 export const ALLOWED_STATUS_TRANSITIONS: Record<TicketStatus, readonly TicketStatus[]> = {
   [TICKET_STATUS.OPEN]: [TICKET_STATUS.IN_PROGRESS],
   [TICKET_STATUS.IN_PROGRESS]: [TICKET_STATUS.RESOLVED],

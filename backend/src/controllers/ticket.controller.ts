@@ -1,6 +1,7 @@
 import type { Request, Response } from 'express';
 import * as ticketService from '../services/ticket.service';
 import { requireStringParam } from '../utils/request';
+import type { TicketQueryInput } from '../validators/ticket-query.validator';
 import type {
   AssignTicketInput,
   ChangePriorityInput,
@@ -34,8 +35,8 @@ export async function remove(req: Request, res: Response): Promise<void> {
 }
 
 export async function list(req: Request, res: Response): Promise<void> {
-  const tickets = await ticketService.listTickets(req.user!);
-  res.status(200).json({ data: tickets });
+  const result = await ticketService.listTickets(req.user!, req.validatedQuery as TicketQueryInput);
+  res.status(200).json(result);
 }
 
 export async function assign(req: Request, res: Response): Promise<void> {

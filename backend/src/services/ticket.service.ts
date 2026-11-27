@@ -12,6 +12,7 @@ import * as activityRepository from '../repositories/activity.repository';
 import * as ticketRepository from '../repositories/ticket.repository';
 import * as userRepository from '../repositories/user.repository';
 import { BadRequestError, ForbiddenError, NotFoundError } from '../utils/errors';
+import type { TicketQueryInput } from '../validators/ticket-query.validator';
 import type { CreateTicketInput, UpdateTicketInput } from '../validators/ticket.validator';
 
 export interface Actor {
@@ -116,10 +117,34 @@ export async function deleteTicket(actor: Actor, id: string): Promise<void> {
   });
 }
 
-export async function listTickets(actor: Actor): Promise<TicketRecord[]> {
-  return actor.role === ROLES.AGENT
-    ? ticketRepository.findAllActive()
-    : ticketRepository.findByOwner(actor.id);
+export interface TicketListResult {
+  data: TicketRecord[];
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+}
+
+export async function listTickets(actor: Actor, query: TicketQueryInput): Promise<TicketListResult> {
+  const result = await ticketRepository.findTickets({
+    createdBy: actor.role === ROLES.AGENT ? undefined : actor.id,
+    status: query.status,
+    priority: query.priority,
+    category: query.category,
+    assignedTo: query.assignedTo,
+    search: query.q,
+    page: query.page,
+    limit: query.limit,
+    sort: query.sort,
+  });
+
+  return {
+    data: result.data,
+    page: query.page,
+    limit: query.limit,
+    total: result.total,
+    totalPages: Math.ceil(result.total / query.limit),
+  };
 }
 
 export async function assignAgent(actor: Actor, id: string, agentId: string): Promise<TicketRecord> {
