@@ -9,6 +9,7 @@ const envSchema = z.object({
   JWT_SECRET: z.string().min(1, 'JWT_SECRET is required'),
   JWT_EXPIRES_IN: z.string().min(1).default('1h'),
   SEED_AGENT_PASSWORD: z.string().min(1).optional(),
+  CORS_ORIGIN: z.string().optional().transform((value) => (value?.trim() ? value.trim() : undefined)),
 });
 
 const parsed = envSchema.safeParse(process.env);

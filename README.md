@@ -65,6 +65,7 @@ npm run dev               # http://localhost:5173
 | `JWT_SECRET` | secret used to sign tokens |
 | `JWT_EXPIRES_IN` | token lifetime, e.g. `1h` |
 | `SEED_AGENT_PASSWORD` | password assigned to the seeded agents |
+| `CORS_ORIGIN` | exact frontend origin allowed by CORS; leave empty for local development |
 
 `frontend/.env`: `VITE_API_URL` — the backend base URL.
 
@@ -105,7 +106,7 @@ The Spring Security and Spring Boot layering from the assessment is implemented 
 ## Deployment
 
 - **Frontend:** Vercel static build from `frontend/` (`npm run build` → `dist/`). Set `VITE_API_URL` in Vercel to the Render backend URL. `frontend/vercel.json` provides the SPA fallback.
-- **Backend:** Render Node service from `backend/` using `npm start` (Render supplies `PORT`). Set `MONGO_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN`, and `SEED_AGENT_PASSWORD` in the Render dashboard. Run `npm run seed` manually against Atlas.
+- **Backend:** Render Node service from `backend/` with root directory `backend`, Build Command `npm install && npm run build`, Start Command `npm start` (Render supplies `PORT`). Set `MONGO_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `SEED_AGENT_PASSWORD`, `NODE_VERSION=22`, and `CORS_ORIGIN` (the exact Vercel origin) in the Render dashboard. Run `npm run seed` manually against Atlas.
 - **Database:** MongoDB Atlas. The IP access list must include the machine running the backend; for Render's dynamic egress IPs use `0.0.0.0/0` for this assessment, and prefer Render's static outbound IPs in production.
 
 ## Demo flow from an empty database
